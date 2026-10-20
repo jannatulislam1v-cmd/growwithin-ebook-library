@@ -7,8 +7,7 @@ import { SiteLayout, EmptyState } from "@/components/site/SiteChrome";
 import { BookCover } from "@/components/books/BookCard";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { displayTitle, fetchBookBySlug, formatBytes, PDF_BUCKET, safeFileName } from "@/lib/ebooks";
-import { supabase } from "@/integrations/supabase/client";
+import { bookFileUrl, displayTitle, fetchBookBySlug, formatBytes } from "@/lib/ebooks";
 
 export const Route = createFileRoute("/books/$slug")({
   head: () => ({
@@ -51,12 +50,13 @@ function BookDetails() {
   const download = async () => {
     if (!book.pdf_file_path) return;
     setDownloading(true);
-    const { data, error } = await supabase.storage.from(PDF_BUCKET).createSignedUrl(book.pdf_file_path, 120, {
-      download: safeFileName(book.original_filename || `${book.slug}.pdf`),
-    });
-    setDownloading(false);
-    if (error || !data) return toast.error("Download is unavailable right now.");
-    window.location.href = data.signedUrl;
+    try {
+      window.location.href = await bookFileUrl(book, "download");
+    } catch {
+      toast.error("Download is unavailable right now.");
+    } finally {
+      setDownloading(false);
+    }
   };
 
   return (

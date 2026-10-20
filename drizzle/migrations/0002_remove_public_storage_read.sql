@@ -1,0 +1,1 @@
+drop policy if exists "Read files of published ebooks" on storage.objects;

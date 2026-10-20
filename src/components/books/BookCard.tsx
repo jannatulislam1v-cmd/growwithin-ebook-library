@@ -1,13 +1,13 @@
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { COVER_BUCKET, displayTitle, signedUrl, type Ebook } from "@/lib/ebooks";
+import { bookFileUrl, displayTitle, type Ebook } from "@/lib/ebooks";
 import { cn } from "@/lib/utils";
 
 export function BookCover({ book, className }: { book: Ebook; className?: string }) {
   const path = book.cover_image_path;
   const { data: url } = useQuery({
-    queryKey: ["cover-url", path],
-    queryFn: () => signedUrl(COVER_BUCKET, path!, 3600),
+    queryKey: ["cover-url", book.id, path, book.is_published],
+    queryFn: () => bookFileUrl(book, "cover"),
     enabled: !!path,
     staleTime: 50 * 60 * 1000,
     retry: false,

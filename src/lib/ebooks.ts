@@ -73,10 +73,10 @@ export async function signedUrl(bucket: string, path: string, expires = 3600) {
 }
 
 export interface LibraryQuery {
-  q?: string;
-  category?: string;
-  sort?: SortOption;
-  page?: number;
+  q?: string | undefined;
+  category?: string | undefined;
+  sort?: SortOption | undefined;
+  page?: number | undefined;
 }
 
 export async function fetchPublishedBooks({ q, category, sort = "newest", page = 1 }: LibraryQuery) {
@@ -179,4 +179,22 @@ export async function coverFromPdf(source: File | string): Promise<Blob> {
   return new Promise((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Could not create cover"))), "image/jpeg", 0.85),
   );
+}
+
+/** Published files come from the server; drafts are only reachable by admins through storage rules. */
+export async function bookFileUrl(book: Ebook, kind: "pdf" | "cover" | "download") {
+  if (book.is_published) {
+    const { getPublishedFileUrl } = await import("@/lib/files.functions");
+    const { url } = await getPublishedFileUrl({ data: { id: book.id, kind } });
+    return url;
+  }
+  const path = kind === "cover" ? book.cover_image_path : book.pdf_file_path;
+  if (!path) throw new Error("File unavailable");
+  const bucket = kind === "cover" ? COVER_BUCKET : PDF_BUCKET;
+  if (kind === "download") {
+    const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path, 120, { download: safeFileName(book.original_filename || `${book.slug}.pdf`) });
+    if (error || !data) throw new Error("File unavailable");
+    return data.signedUrl;
+  }
+  return signedUrl(bucket, path, 3600);
 }
