@@ -73,10 +73,10 @@ export async function signedUrl(bucket: string, path: string, expires = 3600) {
 }
 
 export interface LibraryQuery {
-  q?: string;
-  category?: string;
-  sort?: SortOption;
-  page?: number;
+  q?: string | undefined;
+  category?: string | undefined;
+  sort?: SortOption | undefined;
+  page?: number | undefined;
 }
 
 export async function fetchPublishedBooks({ q, category, sort = "newest", page = 1 }: LibraryQuery) {

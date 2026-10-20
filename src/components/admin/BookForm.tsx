@@ -80,7 +80,7 @@ export function BookForm({ book, onSubmit }: { book?: Ebook; onSubmit: (s: BookF
   const pickCover = (file: File | undefined) => {
     if (!file) return;
     const err = validateCover(file);
-    if (err) return toast.error(err);
+    if (err) { toast.error(err); return; }
     setCover(file);
     setCoverIsAuto(false);
     setRemoveCover(false);

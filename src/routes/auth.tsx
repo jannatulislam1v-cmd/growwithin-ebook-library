@@ -41,13 +41,15 @@ function AuthPage() {
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     if (error) {
       setBusy(false);
-      return toast.error(error.message === "Invalid login credentials" ? "Email or password is incorrect." : error.message);
+      toast.error(error.message === "Invalid login credentials" ? "Email or password is incorrect." : error.message);
+      return;
     }
     const { data: isAdmin, error: claimErr } = await supabase.rpc("claim_first_admin");
     setBusy(false);
     if (claimErr || !isAdmin) {
       await supabase.auth.signOut();
-      return toast.error("This account doesn't have administrator access.");
+      toast.error("This account doesn't have administrator access.");
+      return;
     }
     toast.success("Welcome back");
     navigate({ to: "/admin" });
