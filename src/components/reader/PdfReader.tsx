@@ -69,7 +69,7 @@ export default function PdfReader({ url, bookId, title, onPageCount }: Props) {
     canvas.height = viewport.height;
     canvas.style.width = `${viewport.width / dpr}px`;
     canvas.style.height = `${viewport.height / dpr}px`;
-    const task = p.render({ canvas, canvasContext: canvas.getContext("2d")!, viewport });
+    const task = p.render({ canvasContext: canvas.getContext("2d")!, viewport });
     renderTask.current = task;
     try {
       await task.promise;

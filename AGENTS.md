@@ -8,3 +8,7 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Book files live in private storage; visitors get signed links only from `getPublishedFileUrl` (server checks published/download flags), admins read storage directly via RLS — keeps unpublished files unreachable.
+- Admin = row in `user_roles`; first signed-in account claims it via `claim_first_admin`, public sign-up is disabled — no public admin registration.
+- Keep `pdfjs-dist` on v4: v5+/v6 use JS features missing in many phone browsers.
