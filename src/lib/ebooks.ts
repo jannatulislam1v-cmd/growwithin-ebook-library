@@ -130,12 +130,12 @@ export async function uploadWithProgress(
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
   if (!token) throw new Error("Your session expired. Please sign in again.");
-  const url = `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/${bucket}/${path}`;
+  const url = `${import.meta.env["VITE_SUPABASE_URL"]}/storage/v1/object/${bucket}/${path}`;
   await new Promise<void>((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open("POST", url);
     xhr.setRequestHeader("Authorization", `Bearer ${token}`);
-    xhr.setRequestHeader("apikey", import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY);
+    xhr.setRequestHeader("apikey", import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"]);
     xhr.setRequestHeader("x-upsert", "false");
     xhr.setRequestHeader("Content-Type", file.type || "application/octet-stream");
     xhr.upload.onprogress = (e) => {
@@ -175,7 +175,7 @@ export async function coverFromPdf(source: File | string): Promise<Blob> {
   canvas.width = viewport.width;
   canvas.height = viewport.height;
   await page.render({ canvas, canvasContext: canvas.getContext("2d")!, viewport }).promise;
-  doc.destroy();
+  void doc.cleanup();
   return new Promise((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Could not create cover"))), "image/jpeg", 0.85),
   );

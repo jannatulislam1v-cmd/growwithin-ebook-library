@@ -46,7 +46,7 @@ export function BookForm({ book, onSubmit }: { book?: Ebook; onSubmit: (s: BookF
   const coverInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (!cover) return setCoverPreview(null);
+    if (!cover) { setCoverPreview(null); return undefined; }
     const u = URL.createObjectURL(cover);
     setCoverPreview(u);
     return () => URL.revokeObjectURL(u);

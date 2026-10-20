@@ -10,18 +10,18 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { fetchCategories, fetchPublishedBooks, PAGE_SIZE, type SortOption } from "@/lib/ebooks";
 
 interface LibrarySearch {
-  q?: string;
-  category?: string;
-  sort?: SortOption;
-  page?: number;
+  q?: string | undefined;
+  category?: string | undefined;
+  sort?: SortOption | undefined;
+  page?: number | undefined;
 }
 
 export const Route = createFileRoute("/library")({
   validateSearch: (s: Record<string, unknown>): LibrarySearch => ({
-    q: typeof s.q === "string" && s.q ? s.q : undefined,
-    category: typeof s.category === "string" && s.category ? s.category : undefined,
-    sort: s.sort === "title" || s.sort === "featured" ? s.sort : undefined,
-    page: Number(s.page) > 1 ? Math.floor(Number(s.page)) : undefined,
+    q: typeof s["q"] === "string" && s["q"] ? s["q"] : undefined,
+    category: typeof s["category"] === "string" && s["category"] ? s["category"] : undefined,
+    sort: s["sort"] === "title" || s["sort"] === "featured" ? s["sort"] : undefined,
+    page: Number(s["page"]) > 1 ? Math.floor(Number(s["page"])) : undefined,
   }),
   head: () => ({
     meta: [
