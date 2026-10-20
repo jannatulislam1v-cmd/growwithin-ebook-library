@@ -91,10 +91,10 @@ function Dashboard() {
                     {[b.author, b.category, formatBytes(b.file_size), `${b.view_count} opens`].filter(Boolean).join(" · ")}
                   </p>
                 </div>
-                <label className="hidden items-center gap-2 text-xs text-muted-foreground sm:flex">
+                <div className="hidden items-center gap-2 text-xs text-muted-foreground sm:flex">
                   Live
                   <Switch checked={b.is_published} disabled={publish.isPending} onCheckedChange={(v) => publish.mutate({ book: b, value: v })} aria-label="Published" />
-                </label>
+                </div>
                 <div className="flex shrink-0 items-center">
                   <Button asChild size="icon" variant="ghost" aria-label="Preview"><Link to="/books/$slug" params={{ slug: b.slug }}><Eye className="h-4 w-4" /></Link></Button>
                   <Button asChild size="icon" variant="ghost" aria-label="Edit"><Link to="/admin/books/$id" params={{ id: b.id }}><Pencil className="h-4 w-4" /></Link></Button>

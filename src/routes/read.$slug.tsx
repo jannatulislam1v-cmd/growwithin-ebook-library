@@ -38,7 +38,7 @@ function ReadPage() {
       const key = `gw-viewed-${book.data.id}`;
       if (!sessionStorage.getItem(key)) {
         sessionStorage.setItem(key, "1");
-        supabase.rpc("record_ebook_view", { _id: book.data.id });
+        void supabase.rpc("record_ebook_view", { _id: book.data.id }).then(() => undefined);
       }
     }
   }, [book.data]);
