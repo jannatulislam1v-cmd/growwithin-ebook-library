@@ -14,16 +14,117 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      ebooks: {
+        Row: {
+          access_type: string
+          allow_download: boolean
+          author: string | null
+          category: string | null
+          cover_image_path: string | null
+          created_at: string
+          description: string | null
+          file_size: number | null
+          id: string
+          is_featured: boolean
+          is_published: boolean
+          language: string | null
+          original_filename: string | null
+          page_count: number | null
+          pdf_file_path: string | null
+          price_cents: number | null
+          published_at: string | null
+          slug: string
+          tags: string[]
+          title: string | null
+          updated_at: string
+          view_count: number
+        }
+        Insert: {
+          access_type?: string
+          allow_download?: boolean
+          author?: string | null
+          category?: string | null
+          cover_image_path?: string | null
+          created_at?: string
+          description?: string | null
+          file_size?: number | null
+          id?: string
+          is_featured?: boolean
+          is_published?: boolean
+          language?: string | null
+          original_filename?: string | null
+          page_count?: number | null
+          pdf_file_path?: string | null
+          price_cents?: number | null
+          published_at?: string | null
+          slug: string
+          tags?: string[]
+          title?: string | null
+          updated_at?: string
+          view_count?: number
+        }
+        Update: {
+          access_type?: string
+          allow_download?: boolean
+          author?: string | null
+          category?: string | null
+          cover_image_path?: string | null
+          created_at?: string
+          description?: string | null
+          file_size?: number | null
+          id?: string
+          is_featured?: boolean
+          is_published?: boolean
+          language?: string | null
+          original_filename?: string | null
+          page_count?: number | null
+          pdf_file_path?: string | null
+          price_cents?: number | null
+          published_at?: string | null
+          slug?: string
+          tags?: string[]
+          title?: string | null
+          updated_at?: string
+          view_count?: number
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      admin_exists: { Args: never; Returns: boolean }
+      claim_first_admin: { Args: never; Returns: boolean }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      record_ebook_view: { Args: { _id: string }; Returns: undefined }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +251,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "user"],
+    },
   },
 } as const
