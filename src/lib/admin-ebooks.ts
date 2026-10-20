@@ -40,9 +40,8 @@ export async function inspectPdf(file: File): Promise<{ pageCount: number; cover
     const canvas = document.createElement("canvas");
     canvas.width = viewport.width;
     canvas.height = viewport.height;
-    await page.render({ canvas, canvasContext: canvas.getContext("2d")!, viewport }).promise;
+    await page.render({ canvasContext: canvas.getContext("2d")!, viewport }).promise;
     cover = await new Promise((r) => canvas.toBlob((b) => r(b), "image/jpeg", 0.85));
-    console.warn("cover dbg", canvas.width, canvas.height, cover?.size);
   } catch (e) {
     console.warn("Cover generation failed", e);
     cover = null;

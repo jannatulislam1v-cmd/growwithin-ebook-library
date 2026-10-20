@@ -174,7 +174,7 @@ export async function coverFromPdf(source: File | string): Promise<Blob> {
   const canvas = document.createElement("canvas");
   canvas.width = viewport.width;
   canvas.height = viewport.height;
-  await page.render({ canvas, canvasContext: canvas.getContext("2d")!, viewport }).promise;
+  await page.render({ canvasContext: canvas.getContext("2d")!, viewport }).promise;
   void doc.cleanup();
   return new Promise((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Could not create cover"))), "image/jpeg", 0.85),
