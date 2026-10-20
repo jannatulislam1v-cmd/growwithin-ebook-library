@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { lazy, Suspense, useEffect } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { displayTitle, fetchBookBySlug, PDF_BUCKET, signedUrl } from "@/lib/ebooks";
+import { bookFileUrl, displayTitle, fetchBookBySlug } from "@/lib/ebooks";
 import { supabase } from "@/integrations/supabase/client";
 
 const PdfReader = lazy(() => import("@/components/reader/PdfReader"));
@@ -26,8 +26,8 @@ function ReadPage() {
   const book = useQuery({ queryKey: ["book", slug], queryFn: () => fetchBookBySlug(slug) });
   const path = book.data?.pdf_file_path;
   const url = useQuery({
-    queryKey: ["pdf-url", path],
-    queryFn: () => signedUrl(PDF_BUCKET, path!, 60 * 60 * 3),
+    queryKey: ["pdf-url", path, book.data?.is_published],
+    queryFn: () => bookFileUrl(book.data!, "pdf"),
     enabled: !!path,
     staleTime: 2 * 60 * 60 * 1000,
     retry: false,
