@@ -179,11 +179,11 @@ export function BookForm({ book, onSubmit }: { book?: Ebook; onSubmit: (s: BookF
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
-    <div className="space-y-1.5">
-      <Label>{label}</Label>
+    <label className="block space-y-1.5">
+      <span className="text-sm font-medium leading-none">{label}</span>
       {children}
-      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
-    </div>
+      {hint && <span className="block text-xs text-muted-foreground">{hint}</span>}
+    </label>
   );
 }
 
