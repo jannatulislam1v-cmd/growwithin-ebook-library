@@ -39,7 +39,7 @@ export default function PdfReader({ url, bookId, title, onPageCount }: Props) {
           if (p.total) setProgress(Math.round((p.loaded / p.total) * 100));
         };
         loaded = await task.promise;
-        if (cancelled) return loaded.destroy();
+        if (cancelled) { void loaded.cleanup(); return; }
         setDoc(loaded);
         onPageCount?.(loaded.numPages);
         const saved = Number(localStorage.getItem(storageKey));
@@ -50,7 +50,7 @@ export default function PdfReader({ url, bookId, title, onPageCount }: Props) {
     })();
     return () => {
       cancelled = true;
-      loaded?.destroy();
+      void loaded?.cleanup();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [url]);

@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
 import {
   COVER_BUCKET,
   PDF_BUCKET,
@@ -45,7 +46,7 @@ export async function inspectPdf(file: File): Promise<{ pageCount: number; cover
     cover = null;
   }
   const pageCount = doc.numPages;
-  doc.destroy();
+  void doc.cleanup();
   return { pageCount, cover };
 }
 
@@ -120,7 +121,7 @@ export async function updateBook(opts: {
   if (opts.pdf && newPdfPath) await uploadWithProgress(PDF_BUCKET, newPdfPath, opts.pdf, opts.onProgress);
   try {
     if (opts.cover && newCoverPath) await uploadWithProgress(COVER_BUCKET, newCoverPath, opts.cover);
-    const patch: Record<string, unknown> = { ...toRow(opts.values, opts.pdf?.name ?? book.original_filename) };
+    const patch: Database["public"]["Tables"]["ebooks"]["Update"] = { ...toRow(opts.values, opts.pdf?.name ?? book.original_filename) };
     if (newPdfPath && opts.pdf) {
       Object.assign(patch, { pdf_file_path: newPdfPath, original_filename: opts.pdf.name, file_size: opts.pdf.size, page_count: opts.pageCount });
     }
