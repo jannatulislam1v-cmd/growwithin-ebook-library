@@ -15,6 +15,13 @@
       "when": 1792519351267,
       "tag": "0001_tighten_published_file_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1792519594280,
+      "tag": "0002_remove_public_storage_read",
+      "breakpoints": true
     }
   ]
 }
