@@ -17,6 +17,15 @@ import { deleteBook, fetchAllBooks, setPublished } from "@/lib/admin-ebooks";
 import { displayTitle, formatBytes, type Ebook } from "@/lib/ebooks";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
+  head: () => ({ meta: [
+    { title: "Library dashboard — GROW WITHIN" },
+    { name: "description", content: "Manage books in the GROW WITHIN library." },
+    { property: "og:title", content: "Library dashboard — GROW WITHIN" },
+    { property: "og:description", content: "Manage books in the GROW WITHIN library." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex" },
+  ] }),
   component: Dashboard,
 });
 

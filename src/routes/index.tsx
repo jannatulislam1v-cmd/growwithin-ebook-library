@@ -16,6 +16,8 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "A curated library of GROW WITHIN e-books by Tanvir Rahman Evan. Read online, free." },
       { property: "og:title", content: "GROW WITHIN — Read Thoughtful E-Books Online" },
       { property: "og:description", content: "A curated library of GROW WITHIN e-books by Tanvir Rahman Evan." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Home,

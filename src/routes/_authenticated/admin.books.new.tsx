@@ -6,6 +6,15 @@ import { BookForm } from "@/components/admin/BookForm";
 import { createBook } from "@/lib/admin-ebooks";
 
 export const Route = createFileRoute("/_authenticated/admin/books/new")({
+  head: () => ({ meta: [
+    { title: "Add a book — GROW WITHIN" },
+    { name: "description", content: "Add a book to the GROW WITHIN library." },
+    { property: "og:title", content: "Add a book — GROW WITHIN" },
+    { property: "og:description", content: "Add a book to the GROW WITHIN library." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex" },
+  ] }),
   component: NewBook,
 });
 
