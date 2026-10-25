@@ -8,6 +8,15 @@ import { updateBook } from "@/lib/admin-ebooks";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/admin/books/$id")({
+  head: () => ({ meta: [
+    { title: "Edit a book — GROW WITHIN" },
+    { name: "description", content: "Edit an existing GROW WITHIN library book." },
+    { property: "og:title", content: "Edit a book — GROW WITHIN" },
+    { property: "og:description", content: "Edit an existing GROW WITHIN library book." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex" },
+  ] }),
   component: EditBook,
 });
 
