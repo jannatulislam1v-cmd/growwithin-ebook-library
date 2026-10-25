@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { bookFileUrl, displayTitle, type Ebook } from "@/lib/ebooks";
 import { cn } from "@/lib/utils";
 import { ArrowUpRight, BookOpen } from "lucide-react";
