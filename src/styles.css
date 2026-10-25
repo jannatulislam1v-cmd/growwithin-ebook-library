@@ -148,3 +148,26 @@
 @utility pdf-night {
   filter: invert(0.88) hue-rotate(180deg);
 }
+
+/* Scoped to the Library and Details; existing Home, admin and reader stay unchanged. */
+.editorial-library {
+  --background: oklch(0.985 0.002 150);
+  --card: oklch(1 0 0);
+  --muted: oklch(0.955 0.004 150);
+  --muted-foreground: oklch(0.46 0.018 150);
+  --border: oklch(0.89 0.008 150);
+  background: var(--background);
+}
+.dark .editorial-library {
+  --background: oklch(0.19 0.02 160);
+  --card: oklch(0.23 0.022 160);
+  --muted: oklch(0.27 0.02 160);
+  --muted-foreground: oklch(0.72 0.02 120);
+  --border: oklch(1 0 0 / 12%);
+}
+.editorial-library h1, .editorial-library h2, .editorial-library h3,
+.editorial-library .eyebrow { letter-spacing: 0; }
+.editorial-library a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 5px;
+}
