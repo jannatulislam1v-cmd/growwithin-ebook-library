@@ -6,6 +6,7 @@
 - [x] Report scope and verification; do not publish.
 
 # Phase 2 reader accounts
+- [ ] Complete read-only environment, hosted-auth, admin-path and backup checks before approval.
 - [x] Inspect authentication, role functions and current public access.
 - [ ] Approve the account and administrator-claim safety plan (waiting for user approval).
 - [ ] Implement approved additive profile and reader authentication changes.
