@@ -4,3 +4,9 @@
 - [x] Refine Book Details with existing metadata and related books.
 - [x] Verify mobile/desktop search, navigation, reading, and download visibility.
 - [x] Report scope and verification; do not publish.
+
+# Phase 2 reader accounts
+- [x] Inspect authentication, role functions and current public access.
+- [ ] Approve the account and administrator-claim safety plan (waiting for user approval).
+- [ ] Implement approved additive profile and reader authentication changes.
+- [ ] Verify account flows, public reading and administrator separation safely.
