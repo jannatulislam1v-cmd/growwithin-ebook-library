@@ -22,6 +22,13 @@
       "when": 1792519594280,
       "tag": "0002_remove_public_storage_read",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1793524151328,
+      "tag": "0003_reader_profiles_and_admin_hardening",
+      "breakpoints": true
     }
   ]
 }
