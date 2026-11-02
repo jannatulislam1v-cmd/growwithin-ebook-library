@@ -59,7 +59,7 @@ function RegisterPage() {
     return (
       <AuthShell title="Check your email" subtitle={`If ${sentTo} can be registered, we've sent a confirmation link.`}>
         <p className="text-sm text-muted-foreground">Open the link to activate your account, then log in. It may take a minute — check spam too.</p>
-        <Button asChild className="mt-6 w-full"><Link to="/login" search={{ redirect }}>Go to log in</Link></Button>
+        <Button asChild className="mt-6 w-full"><Link to="/login" search={redirect ? { redirect } : {}}>Go to log in</Link></Button>
       </AuthShell>
     );
   }
@@ -68,7 +68,7 @@ function RegisterPage() {
     <AuthShell
       title="Create a reader account"
       subtitle="Free. Only a display name is shown on your profile."
-      footer={<p>Already have an account? <Link to="/login" search={{ redirect }} className="text-primary underline-offset-4 hover:underline">Log in</Link></p>}
+      footer={<p>Already have an account? <Link to="/login" search={redirect ? { redirect } : {}} className="text-primary underline-offset-4 hover:underline">Log in</Link></p>}
     >
       <form onSubmit={submit} className="space-y-4">
         <div className="space-y-1.5">

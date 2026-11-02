@@ -48,7 +48,7 @@ function LoginPage() {
       footer={
         <>
           <p><Link to="/forgot-password" className="text-primary underline-offset-4 hover:underline">Forgot your password?</Link></p>
-          <p>New here? <Link to="/register" search={{ redirect }} className="text-primary underline-offset-4 hover:underline">Create a reader account</Link></p>
+          <p>New here? <Link to="/register" search={redirect ? { redirect } : {}} className="text-primary underline-offset-4 hover:underline">Create a reader account</Link></p>
         </>
       }
     >
