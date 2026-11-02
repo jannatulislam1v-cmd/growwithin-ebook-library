@@ -1,5 +1,20 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { useReaderSession } from "@/lib/reader-auth";
+
+function AccountLink() {
+  const { user, ready } = useReaderSession();
+  if (!ready) return <span className="w-14" aria-hidden />;
+  return user ? (
+    <Link to="/account" className="rounded-full border border-border px-3 py-1 text-foreground hover:bg-secondary" activeProps={{ className: "font-semibold" }}>
+      Account
+    </Link>
+  ) : (
+    <Link to="/login" className="rounded-full border border-border px-3 py-1 text-foreground hover:bg-secondary">
+      Log in
+    </Link>
+  );
+}
 
 export function SiteHeader() {
   return (
@@ -16,6 +31,7 @@ export function SiteHeader() {
           <Link to="/library" className="text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground font-semibold" }}>
             Library
           </Link>
+          <AccountLink />
         </nav>
       </div>
     </header>

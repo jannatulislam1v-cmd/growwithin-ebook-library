@@ -29,6 +29,13 @@
       "when": 1793524151328,
       "tag": "0003_reader_profiles_and_admin_hardening",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1793606683799,
+      "tag": "0004_tighten_role_and_profile_grants",
+      "breakpoints": true
     }
   ]
 }
