@@ -10,6 +10,8 @@
 - [ ] Confirm hosted HIBP settings and latest automatic backup timestamp (requires owner’s settings/backup-page evidence).
 - [ ] Establish approved isolated testing or shared-backend test boundaries (no isolated backend currently verified).
 - [x] Inspect authentication, role functions and current public access.
-- [ ] Approve the account and administrator-claim safety plan (waiting for user approval).
-- [ ] Implement approved additive profile and reader authentication changes.
+- [x] Approved: close admin loophole + reader profile list.
+- [x] Implement profile table, admin hardening, reader pages, account-aware nav.
+- [ ] Turn on reader sign-up (waiting for owner approval).
+- [ ] Live test: temporary reader registration, confirmation email, reset email (waiting for approval).
 - [ ] Verify account flows, public reading and administrator separation safely.
