@@ -36,6 +36,13 @@
       "when": 1793606683799,
       "tag": "0004_tighten_role_and_profile_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1793697818347,
+      "tag": "0005_restrict_role_lookup_to_self",
+      "breakpoints": true
     }
   ]
 }
