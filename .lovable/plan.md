@@ -1,56 +1,69 @@
-# Phase 2 — Secure reader accounts
+# Phase 3 — Like, Love and personal Favorites
 
-## Verified current state
-- The live database contains **12 published books and one administrator**. No books or accounts were changed during this inspection.
-- The app uses existing Lovable Cloud email/password authentication. `/auth` is currently an administrator-only sign-in page; there are no reader registration or password-reset pages.
-- Administrator authorization uses the separate `user_roles` table. Existing book policies allow visitors and signed-in readers to read published books, while management actions require the admin role.
-- A database unique index permits only one administrator.
-- **Security conflict:** `claim_first_admin` still grants admin to any signed-in account if the administrator row is ever absent. The public bootstrap function can also create an admin when none exists. These are not acceptable fallback mechanisms once reader registration is enabled.
-- You confirmed that reader profiles should contain **a display name only**.
+## Inspection results
+- The current database contains **14 books, all published**, one administrator role and two profiles. Preserve all current books, including the additional book beyond the 13 in the brief.
+- Existing tables are `ebooks`, `profiles` and `user_roles`; no interaction table exists.
+- Reader login, registration, recovery and the protected Account page already exist. The existing sign-in prompt supports return-to-book links and deliberately does not submit actions after login.
+- Administrator authorization is separate from profiles. `claim_first_admin` is now a read-only check; role lookup is restricted to the caller. Existing book and private-file policies will remain untouched.
+- The details page already has Read Now and permission-controlled Download buttons. Account already has profile editing and logout. Reuse these pages, existing buttons, editorial tokens and book-cover/card components.
+- Prior investigation established a shared preview/live backend. No new isolated backend has been verified in this inspection. A separate preview address must not be treated as isolation.
 
-## Proposed minimum implementation
-### 1. Secure the existing administrator boundary first
-- Preserve the administrator's account, password, role row and dashboard access.
-- Change the legacy `claim_first_admin` function to check the caller's existing admin role only, never assign one. This preserves its current use by the administrator sign-in page without allowing escalation.
-- Permanently retire public first-admin creation now that setup is complete. Do not reopen setup automatically if an admin role is missing; recovery must be an owner-controlled process, not reader registration.
-- Do not alter existing book or storage access policies. Verify all other role-assignment paths before enabling sign-up.
+## What readers will get
+### Book details
+- A compact, accessible action row below the existing reading/download actions: **Like** with a thumb icon and real count, **Love** with a heart and real count, and **Add to Favorites** with a bookmark icon.
+- Clear selected states with `aria-pressed`, generous phone tap targets and restrained motion respecting reduced-motion settings.
+- Like and Love are independent: a reader can select both, each at most once per book. Selecting an active action removes it.
+- Prevent repeated clicks during a request. Confirm saved state and refresh authoritative counts after success; show a retryable error on failure rather than an invented count.
+- Counts refresh after actions, on return to the page and on window focus. This phase does not add live streaming of other readers' actions.
 
-### 2. Add private display-name profiles
-- Add only a new `profiles` table with account ID, display name and timestamps; no passwords, email copies, avatar fields or roles.
-- Explicit grants and row-level policies let each signed-in user read/update their own profile only. Guests cannot read profiles; users cannot change ownership or create roles.
-- Use a small, validated account-creation trigger to create profiles for new accounts. Keep it independent of role assignment and test failure handling because a broken trigger can block registration.
-- Existing accounts remain untouched. The existing administrator need not have a profile; the profile page can safely create their own optional profile if requested later.
+### Guests
+- Keep browsing, details, reading and currently permitted downloads available without login.
+- Like/Love/Favorite attempts open the existing prompt, extended with an explicit **Cancel** option.
+- Log In and Create Account carry the current book destination through existing validated return links. Readers must explicitly click the action again after login; nothing is automatically applied.
+- Disable interactions briefly during session hydration to avoid a false guest prompt.
 
-### 3. Reader account pages using current infrastructure
-- Add `/login`, `/register`, `/forgot-password`, `/reset-password` and a protected `/account` page. Keep `/auth` for administrator sign-in and preserve its existing credentials.
-- Registration collects display name, email, password and confirmation. Enable public **reader** sign-up only after the administrator boundary is secured; retain email confirmation, leaked-password protection and disabled anonymous account creation.
-- Successful registration shows a check-your-email state, not a signed-in state. Provide safe handling of duplicate registration, invalid credentials and resend attempts without revealing whether an email has an account.
-- Password recovery sends a standard recovery link and opens a public password-reset form. Verify the recovery context, handle invalid/expired links and update the password through the authentication provider.
-- Add account-aware header navigation with Log In/Create Account when signed out and Account/Log Out when signed in. Reuse the existing shared session listener; clear protected cached data on logout.
-- Validate same-site return destinations. After login, return to the originating book where practical; never automatically submit a future interaction.
-- Prepare a reusable sign-in prompt/check for future interactions, but expose no Like, Favorite, Review or Comment buttons yet.
-- No social providers are added in this minimum email/password phase.
+### Account Favorites
+- Add an unframed Favorites section below the existing profile form without changing profile editing or logout.
+- Show saved published books using existing covers, titles and book-detail links, plus an explicit remove action outside the card link.
+- Database persistence makes Favorites available after logout/login and on another device. Do not use browser storage as the saved list.
+- Include loading, empty, error/retry and removal-pending states. Unpublished/deleted books are not displayed and never expose private files; an unpublished favorite remains saved and can reappear if republished.
 
-## Safety and testing gates
-1. Record an unchanged book baseline (IDs, slugs, settings, file references and counts), preserve the existing external backup and verify an isolated test environment before disruptive testing.
-2. Test the role-check and profile rules: a reader cannot assign roles, access drafts, read another profile, manage books or reach privileged storage. Neither first-admin endpoint may grant a reader admin, including the missing-admin scenario tested only in isolation.
-3. Test registration, email confirmation, duplicate/invalid input, login, logout, display-name editing and password recovery with dedicated disposable reader accounts. Never reset the owner's password or delete their role to test recovery.
-4. Verify the existing administrator session can access the dashboard. A fresh password sign-in may require an owner-performed check; no administrator credentials will be requested or printed.
-5. Verify guest Library → Details → PDF reader and existing download visibility. Intercept only the legacy open-counter request in automated checks so tests do not change book counts; leave app counting behavior unchanged.
-6. Test small-phone and desktop layouts, session refresh, protected navigation after logout, and invalid recovery links. Report actual email delivery separately from source-code checks.
+## Technical changes requiring approval
+1. Add one separate `book_interactions` table with book ID, reader UUID, interaction kind (`like`, `love`, `favorite`) and creation timestamp. No email, display name, password, private file link or role is copied.
+2. A composite primary key/unique constraint on reader + book + kind prevents duplicate records, including simultaneous requests. Kind is constrained to the three supported values. Reader UUID has no foreign key to managed auth tables.
+3. Reference existing books without rewriting them. A book foreign key with cascading deletion cleans up only new interaction rows if the administrator later deletes that book through the unchanged workflow. No books are deleted during implementation/testing.
+4. Grant authenticated users only the access required to select/insert/delete their own rows, then enable RLS and explicit ownership policies. Ownership comes from `auth.uid()`, never trusted UI input. No update privilege: toggles insert/delete and ownership cannot be changed.
+5. New interactions may be created only for published books with a PDF. Readers can remove their own records even after a book is unpublished. Guests cannot access interaction rows or write anything.
+6. Add a narrow aggregate database function returning only Like/Love totals for an available published book. Give visitors access to totals, never the underlying reader records or private Favorite totals. Use fixed search path, explicit execution grants, qualified queries and no dynamic SQL; carefully review its security-definer boundary.
+7. Use the current browser database client, database authentication/RLS and React Query. Separate interaction helpers and a focused detail-action component from ebook/file helpers. Private query keys include user IDs, stay disabled when signed out, and must not leak cached state between accounts.
+8. No changes to existing book/profile/role policies, auth settings, storage, file-link functions, reader controls, admin dashboard or upload/publish workflow. No new dependencies are expected.
 
-## Unknowns to resolve before activation
-- Confirm hosted email/password, signup, confirmation, leaked-password and anonymous-account settings before changing any configuration; do not guess unrelated values.
-- Confirm recovery/verification redirect settings and email delivery. Some hosted settings require the owner to check **More → Users → Auth settings**. Do not promise delivery without testing it.
-- Preview and published app currently share a backend: enabling signup and applying a migration can affect the live service even without publishing. Use an isolated draft/test backend where available. If isolation is unavailable, return for approval of a bounded shared-backend test/activation sequence before applying changes.
-- Check existing account-creation triggers, auth quotas and provider rate limits. Avoid custom password/email systems or costly services.
+## Risks and safeguards
+- The additive migration can affect the shared live database immediately even without publishing. Only create the new table, its grants/policies/indexes and aggregate function after approval; do not edit existing records or security rules.
+- RLS must protect identities while the aggregate function exposes counts. Test direct unauthorized requests, not just disabled buttons.
+- Network failures and concurrent clicks can otherwise produce incorrect UI states. Use pending guards, database uniqueness and authoritative refetches; never treat unavailable counts as zero.
+- Authentication transitions can otherwise show another account's cached Favorites. Scope private caches to the reader and verify logout/account-switch behavior.
+- Preserve a read-only fingerprint of all existing book IDs, slugs, settings, file references and open counts before/after work. Check administrator role/account identity unchanged without exposing credentials. Flag any concurrent owner changes rather than overwriting them.
+- Existing ordinary users can create multiple accounts; one-per-reader does not mean one-per-person. No unrelated anti-abuse analytics or fingerprinting is added.
 
-## Rollback and preservation
-- No existing book columns, rows, file paths, PDFs, covers, open counts or storage permissions change.
-- If reader accounts must be paused, disable new signup and hide reader registration while keeping existing administrator and guest reading working. Keep created profiles/accounts rather than deleting data.
-- **Never restore the unsafe administrator-claim behavior as a rollback.** Keep security hardening even if the reader interface is reverted.
-- Leave additive profile schema in place if rolling back the interface. A full database restore is a last resort, not a normal rollback.
-- No publishing or deployment is included; approval to implement is not approval to publish.
+## Verification and approval boundaries
+### No existing account or book changes
+- Run focused tests for each interaction rule, toggle state and guest no-auto-submit behavior; run the existing tests.
+- Verify all six operations through the real UI, count changes after reload, duplicate rejection at the database, anonymous write denial and denial of another reader's read/delete/ownership-forgery attempts.
+- Verify Favorites survive logout/login and read back in a fresh browser context simulating another device. Verify independently stored Like and Love states.
+- Check desktop and Android-sized layouts, keyboard operation and clear active/inactive states.
+- Exercise guest Library → Details → Reader and existing download visibility. Suppress only the legacy view-counter request within the test browser to avoid test-generated open-count changes; do not alter website counting.
+- Verify administrator access using an available authorized session; if no session is available, report this as unverified and request an owner check rather than asking for passwords.
+
+### Disposable test readers need explicit permission
+- Full two-reader isolation testing needs two controlled reader sessions. **Approval of this plan does not permit creating/deleting accounts.** If suitable authorized test sessions are unavailable, request separate permission for two temporary reader accounts and their profiles before creating them.
+- Use only new test interaction rows and clean up only those rows afterward. Never delete or modify existing reader/admin accounts, profiles or books. Remove temporary accounts only if separately authorized.
+- Report any blocked tests honestly; do not describe signed-out or mocked checks as completed authenticated testing.
+
+## Rollback and completion
+- If a problem appears, remove/disable only the new interaction interface, keep the additive table/data in place, and preserve existing reading/login/admin flows. No table drops or full-database restore as routine rollback.
+- Report completed work, concrete test results, blocked checks and any manual action required. No ratings, reviews, comments, notifications, payments or analytics.
+- **No publishing or deployment.** Publishing requires separate explicit approval.
 
 ## Approval requested
-Approve this Phase 2 plan, including **the new private profile table, public reader signup configuration, and retiring automatic administrator claiming/setup**. Implementation begins only after approval and the environment/security gates above.
+Approve the Phase 3 additive interaction table, its new ownership policies and public aggregate-count function, plus the book-detail controls and Account Favorites section described above. Existing security rules and records remain unchanged. Temporary test-account creation/deletion is a separate permission gate.

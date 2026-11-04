@@ -16,3 +16,11 @@
 - [x] Live test with temporary reader (deleted afterwards).
 - [ ] Publish so email links land on the new pages (waiting for owner approval).
 - [ ] Verify account flows, public reading and administrator separation safely.
+
+# Phase 3 — Like, Love and Favorites
+- [x] Inspect current books, reader authentication, schema and interface.
+- [ ] Obtain approval for the additive interaction schema and new security policies.
+- [ ] Add private reader interactions and public aggregate Like/Love counts.
+- [ ] Add book-detail controls, guest prompt and Account Favorites.
+- [ ] Test all toggles, duplicates, reader isolation, persistence and mobile layouts; preserve accounts/books/open counts.
+- [ ] Report results and limitations; do not publish.
