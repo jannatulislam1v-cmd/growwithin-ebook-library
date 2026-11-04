@@ -12,6 +12,7 @@
 - [x] Inspect authentication, role functions and current public access.
 - [x] Approved: close admin loophole + reader profile list.
 - [x] Implement profile table, admin hardening, reader pages, account-aware nav.
-- [ ] Turn on reader sign-up (waiting for owner approval).
-- [ ] Live test: temporary reader registration, confirmation email, reset email (waiting for approval).
+- [x] Turn on reader sign-up (email confirmation required).
+- [x] Live test with temporary reader (deleted afterwards).
+- [ ] Publish so email links land on the new pages (waiting for owner approval).
 - [ ] Verify account flows, public reading and administrator separation safely.
