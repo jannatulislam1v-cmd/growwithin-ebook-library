@@ -78,6 +78,7 @@ export function SignInPrompt({
           <Button asChild className="flex-1"><Link to="/login" search={{ redirect }}>Log in</Link></Button>
           <Button asChild variant="outline" className="flex-1"><Link to="/register" search={{ redirect }}>Create account</Link></Button>
         </div>
+        <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
       </DialogContent>
     </Dialog>
   );
