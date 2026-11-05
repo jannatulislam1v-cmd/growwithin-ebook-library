@@ -14,3 +14,4 @@
 - Reader accounts: `profiles` holds display name only (own-row RLS, created by an auth.users trigger); reader pages are /login, /register, /forgot-password, /reset-password and gated /account; future reader actions use `useRequireReader` + `SignInPrompt` from src/lib/reader-auth.tsx.
 - Keep `pdfjs-dist` on v4: v5+/v6 use JS features missing in many phone browsers.
 - Library and book details use scoped editorial theme tokens and the optional editorial BookCard variant; keep the default card presentation for Home and leave management/reader styling independent.
+- Book reactions use a separate ownership-RLS table and narrow aggregate-count RPC; private query keys include reader IDs, keeping identities and Favorites private while counts are public.
