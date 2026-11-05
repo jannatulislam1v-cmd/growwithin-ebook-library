@@ -43,6 +43,13 @@
       "when": 1793697818347,
       "tag": "0005_restrict_role_lookup_to_self",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1793839751927,
+      "tag": "0006_book_interactions",
+      "breakpoints": true
     }
   ]
 }

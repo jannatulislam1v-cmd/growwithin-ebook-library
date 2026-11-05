@@ -14,6 +14,35 @@ export type Database = {
   }
   public: {
     Tables: {
+      book_interactions: {
+        Row: {
+          book_id: string
+          created_at: string
+          kind: string
+          user_id: string
+        }
+        Insert: {
+          book_id: string
+          created_at?: string
+          kind: string
+          user_id?: string
+        }
+        Update: {
+          book_id?: string
+          created_at?: string
+          kind?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "book_interactions_book_id_fkey"
+            columns: ["book_id"]
+            isOneToOne: false
+            referencedRelation: "ebooks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ebooks: {
         Row: {
           access_type: string
@@ -135,6 +164,13 @@ export type Database = {
     Functions: {
       admin_exists: { Args: never; Returns: boolean }
       claim_first_admin: { Args: never; Returns: boolean }
+      get_book_reaction_counts: {
+        Args: { _book_id: string }
+        Returns: {
+          likes: number
+          loves: number
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
