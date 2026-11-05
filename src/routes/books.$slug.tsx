@@ -5,6 +5,7 @@ import { BookOpen, Download, ArrowLeft, ArrowRight, RotateCcw } from "lucide-rea
 import { toast } from "sonner";
 import { SiteLayout, EmptyState } from "@/components/site/SiteChrome";
 import { BookCover, BookCard } from "@/components/books/BookCard";
+import { BookInteractions } from "@/components/books/BookInteractions";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { bookFileUrl, displayTitle, fetchBookBySlug, fetchPublishedBooks, formatBytes } from "@/lib/ebooks";
@@ -86,6 +87,7 @@ function BookDetails() {
               </Button>
             )}
           </div>
+          {book.is_published && book.pdf_file_path && <BookInteractions key={book.id} bookId={book.id} slug={book.slug} />}
           {book.description && <section className="mt-9 border-t border-border pt-7"><h2 className="text-2xl">About this book</h2><p className="mt-4 whitespace-pre-line break-words text-sm leading-7 text-muted-foreground sm:text-base">{book.description}</p></section>}
           <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-border pt-6 text-sm sm:grid-cols-3">
             <Meta label="Language" value={book.language} />

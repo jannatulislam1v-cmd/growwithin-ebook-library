@@ -7,6 +7,7 @@ import { SiteLayout } from "@/components/site/SiteChrome";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ReaderFavorites } from "@/components/books/ReaderFavorites";
 
 export const Route = createFileRoute("/_authenticated/account")({
   head: () => ({
@@ -15,6 +16,8 @@ export const Route = createFileRoute("/_authenticated/account")({
       { name: "description", content: "Manage your GROW WITHIN reader profile." },
       { property: "og:title", content: "Your account — GROW WITHIN" },
       { property: "og:description", content: "Manage your GROW WITHIN reader profile." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -61,7 +64,8 @@ function AccountPage() {
 
   return (
     <SiteLayout>
-      <div className="mx-auto max-w-md px-5 py-14">
+      <div className="mx-auto max-w-6xl px-5 py-14">
+        <div className="max-w-md">
         <h1 className="text-4xl text-foreground">Your account</h1>
         <p className="mt-1 text-sm text-muted-foreground">Signed in as {user.email}</p>
         <form onSubmit={save} className="mt-8 space-y-4 rounded-xl border border-border bg-card p-6">
@@ -74,6 +78,8 @@ function AccountPage() {
           <Button type="submit" disabled={busy || profile.isLoading}>{busy ? "Saving…" : "Save"}</Button>
         </form>
         <Button variant="outline" className="mt-6 w-full" onClick={signOut}>Log out</Button>
+        </div>
+        <ReaderFavorites key={user.id} userId={user.id} />
       </div>
     </SiteLayout>
   );
