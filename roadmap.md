@@ -25,3 +25,11 @@
 - [x] Run focused tests and guest prompt/security, mobile and PDF-reading checks.
 - [ ] Verify authenticated toggles, database duplicates, two-reader isolation, cross-session Favorites and admin dashboard (blocked: authorized sessions or separate temporary-account permission required).
 - [x] Report available results and limitations; do not publish.
+
+# Phase 4 — Ratings and reviews
+- [x] Inspect Phase 3, live schema, guest prompts, saved Favorites and administrator access without changing records.
+- [x] Present the additive Phase 4 implementation and security plan.
+- [ ] Obtain explicit approval for new rating/review schema, security rules and moderation.
+- [ ] Implement approved rating summaries, reader reviews and dashboard moderation.
+- [ ] Test concrete rating/review rules, guest access, ownership, moderation and existing features (temporary-account changes require separate approval).
+- [ ] Deliver detailed completion/testing report; do not publish.
