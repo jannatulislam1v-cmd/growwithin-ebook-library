@@ -19,8 +19,9 @@
 
 # Phase 3 — Like, Love and Favorites
 - [x] Inspect current books, reader authentication, schema and interface.
-- [ ] Obtain approval for the additive interaction schema and new security policies.
-- [ ] Add private reader interactions and public aggregate Like/Love counts.
-- [ ] Add book-detail controls, guest prompt and Account Favorites.
-- [ ] Test all toggles, duplicates, reader isolation, persistence and mobile layouts; preserve accounts/books/open counts.
-- [ ] Report results and limitations; do not publish.
+- [x] Obtain approval for the additive interaction schema and new security policies.
+- [x] Add private reader interactions and public aggregate Like/Love counts.
+- [x] Add book-detail controls, guest prompt and Account Favorites.
+- [x] Run focused tests and guest prompt/security, mobile and PDF-reading checks.
+- [ ] Verify authenticated toggles, database duplicates, two-reader isolation, cross-session Favorites and admin dashboard (blocked: authorized sessions or separate temporary-account permission required).
+- [x] Report available results and limitations; do not publish.
