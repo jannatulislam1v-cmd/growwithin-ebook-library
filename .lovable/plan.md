@@ -22,7 +22,6 @@
 - Administrators can hide, restore or delete review text, with confirmation for permanent deletion. They cannot change a reader's rating or author identity.
 - Hidden reviews disappear from public listings but remain readable/editable/deletable by their owner and visible to administrators. Owner edits do **not** unhide a moderated review; only an administrator can restore it.
 - Hiding/deleting review text does not remove the independently submitted star rating; rating averages therefore include all saved ratings. This boundary keeps review moderation from silently rewriting readers' ratings.
-- Readers never gain moderation privileges. No admin bootstrap, new roles, role changes or authentication-setting changes.
 
 ## Technical changes requiring approval
 ### Additive database structures
@@ -51,10 +50,10 @@
 - Check persistence after reload/fresh browser, two-reader isolation, existing reactions/Favorites, guest prompts, Library, PDF reading/download visibility, Account and dashboard. Intercept legacy open counting only inside the test browser. Compare preservation fingerprints; report concurrent live changes rather than overwriting them. File presence does not prove backup readability.
 - No publishing/deployment. New schema affects the shared live database immediately even without publishing; this is why approval is required first.
 
-## Risks, recovery and exclusions
-- Public reviews introduce spam and public display-name attribution; limits, throttling and moderation reduce but cannot eliminate abuse. Inspect direct requests for identity/hidden-review exposure. Keep existing profile/file boundaries unchanged, refresh authoritative summaries after writes, and add no fingerprinting or realtime service.
-- If Phase 4 fails, disable/revert only its interface and, if necessary, restrict only the new write entry points. Retain the additive tables/data for diagnosis/recovery. Do not drop tables, restore the whole database over live changes, delete books or alter existing permissions as routine rollback.
-- No comments, replies, notifications, payments, popularity analytics or unrelated features. No automatic publishing.
+## Risks and recovery
+- Public attribution/spam and accidental exposure of hidden reviews require direct authorization tests; moderation does not eliminate abuse.
+- Roll back only Phase 4 UI/new write entry points if needed. Retain additive data for recovery; never drop tables, overwrite live data with a full restore or alter existing permissions as routine rollback.
+- No comments, replies, notifications, payments, analytics or automatic publishing.
 
 ## Approval requested
 Approve the Phase 4 interface additions and **two additive tables, their constraints/grants/RLS, bounded public summary/review functions and administrator moderation rules** described above. The proposed 10–2,000-character limit, review-requires-rating/removal behavior, and text-only moderation are included in this approval. Temporary-account changes require a separate explicit approval. Implementation begins only after this plan is approved; the final detailed report will separate tested, failed and blocked checks.
