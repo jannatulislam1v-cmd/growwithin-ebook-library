@@ -1,12 +1,11 @@
 # Phase 4 — Book ratings and reviews
 
-## Current inspection: verified versus unverified
-- The shared database currently has **16 published books**, one administrator, **52 Likes, 51 Loves and 11 Favorites**, and **216 legacy opens**. No rating or review tables/functions exist. Existing interaction records have no duplicate reader/book/kind groups.
-- Phase 3 implements ownership-protected Like/Love/Favorite records, database uniqueness, public count-only summaries, book-detail controls and Account Favorites. The existing local suites passed: **3 files, 14 tests**; these are not live authorization tests.
-- Read-only browser checks using the available authorized session confirmed Account Favorites loaded with three saved book links and administrator dashboard access. Guest Like, Love and Favorite attempts each showed Log In, Create Account and Cancel. The mobile PDF rendered an actual page; no horizontal overflow or observed runtime errors occurred. Reading tests intercepted the legacy open-counter request only in the test browser; the database total remained 216.
-- The Library shows 12 cards per page by design; its existing pagination handles the 16-book collection. This is not missing book data.
-- Authenticated Like/Unlike, Love/Unlove, Favorite add/remove, two-reader isolation and logout/device persistence were not newly exercised because this inspection made no writes. Their code and database safeguards exist, but do not describe all Phase 3 write flows as freshly verified.
-- Preview and published website share Lovable Cloud. No isolated test backend is verified. The current inspection did not reverify every stored PDF/cover or latest external backup coverage for all 16 books. No existing records, accounts, permissions or application code were changed.
+## Inspection results
+- Verified database baseline: **16 published books, one administrator, 52 Likes, 51 Loves, 11 Favorites, 216 legacy opens**, no duplicate interaction groups and no ratings/review structures.
+- Phase 3 code and database ownership/uniqueness safeguards exist. Existing local tests passed: **3 files, 14 tests**; these do not prove live authorization.
+- Read-only browser checks confirmed real Like/Love counts, all three guest prompts with Log In/Create Account/Cancel, three saved Favorites in the authorized Account, administrator dashboard access and an actual PDF page on mobile. No overflow/runtime errors observed. Tests intercepted open counting only in the browser; the total stayed 216.
+- Library pagination explains its 12-card first page. Authenticated reaction writes, two-reader isolation and cross-login/device persistence were not freshly tested; no records were changed.
+- Preview/live share Lovable Cloud; isolation and current backup coverage for all 16 books remain unverified. Every PDF/cover was not rechecked. No application code, accounts, permissions or database records were changed.
 
 ## Reader experience
 1. Add an accessible **1–5-star selector** on published book details. Show the reader's saved choice, update action and remove action. Only whole-star values are accepted; pending requests cannot be double-submitted.
@@ -39,28 +38,21 @@
 - Separate public summary functions return rating averages/counts only for eligible published books. Compute `AVG` over numeric scores and `COUNT` from source records; never average already-rounded averages. Review listings expose only visible reviews for published books. Owner/admin fetches provide explicit hidden-row read paths.
 - Use fixed search paths, explicit execution grants, qualified queries, bounded pagination and no dynamic SQL in privileged database functions. Existing clients, authentication and query caching remain authoritative; private query keys include reader IDs.
 - Validate input in the form and at the database/server boundary. Debounce/lock submissions, bound request payloads and enforce database-side per-reader write throttling for new content mutations to reduce flooding; allow moderation/cleanup without unsafe browser-only authorization. One-per-account does not mean one-per-person and does not eliminate multi-account abuse.
-- Follow existing database/client architecture without new services or dependencies. If a server function is needed, follow the platform's current server-runtime/auth rules before adding it.
 
 ## Staged implementation after approval
-1. **Baseline and migration:** record read-only fingerprints of current book IDs/slugs/settings/file references, existing interaction rows and administrator identity; check latest backup inventory. Apply only the new schema/functions/policies. Verify they exist and inspect grants/RLS before connecting the interface. Existing published code must continue to work immediately.
-2. **Ratings first:** add data helpers, concrete rule tests, detail controls and batch card summaries. Verify accurate averages/counts and empty/error behavior before reviews.
-3. **Reviews:** add the public paginated section and owner create/edit/delete paths, disclosure, validation and guest prompt.
-4. **Moderation:** add the dashboard view and authorization-protected hide/restore/delete actions. Verify owner edits cannot restore hidden content.
-5. **Regression and completion report:** run focused and existing tests, browser checks and security review; compare preservation baselines and report concurrent live changes honestly.
+1. Record existing book/settings/file/interaction fingerprints and administrator identity read-only; check backup coverage. Apply only the new schema and verify grants/RLS before connecting the interface. Existing published code must keep working.
+2. Implement ratings first, including concrete rule tests and batched card summaries; verify calculations before adding reviews.
+3. Add public paginated reviews and owner forms, then administrator moderation. Verify owner edits never unhide a moderated review.
+4. Run regression/security checks and compare baselines. Report concurrent live changes honestly, without overwriting them.
 
 ## Testing and live-data boundaries
-- Local tests will assert concrete rules: valid 1/5 stars; rejected 0/6/fractions; one reader/book record; update/remove behavior; exact length boundaries; arithmetic averages/counts; hidden-review rules; owner-only actions and admin denial. Tests stay in the project and do not claim to prove deployed RLS.
-- End-to-end checks require controlled reader sessions: submit/update/remove rating, submit/edit/delete review, concurrent duplicate attempts, forbidden owner/identity/moderation changes, public privacy checks, hidden/restore/delete flows, persistence after reload and a fresh browser context, and two-reader isolation.
-- Verify actual administrator moderation through an authorized administrator session; do not modify the administrator account/password/profile or existing content.
+- Test concrete rules locally and with controlled sessions: ratings 1/5 accepted and 0/6/fractions rejected; text length boundaries; arithmetic averages/counts; duplicate/concurrent submissions; owner edits/deletes; unauthorized access; hidden-review privacy; and administrator hide/restore/delete. Local tests alone do not prove deployed authorization. Do not modify the administrator account or existing content.
 - **Plan approval does not authorize creating/deleting test accounts or modifying existing readers' ratings/reviews/interactions.** Request separate permission for two temporary readers if suitable controlled test sessions are unavailable. Use only new test content for those accounts; cleanup only explicitly authorized test data. Stop/report any blocked authenticated tests.
-- Regression checks: existing Like/Love/Favorites flows using controlled test rows, saved Favorites readback, guest prompts, Library pagination/search/cards, details, guest PDF rendering and unchanged download visibility, Account and administrator dashboard. Block only the legacy open-counter request inside the automated test browser so tests do not inflate opens.
-- Compare existing book/interaction fingerprints, administrator and file references before/after. A shared live site may change concurrently; do not overwrite or “repair” user changes. Presence/reference checks do not prove every backup file is readable.
+- Check persistence after reload/fresh browser, two-reader isolation, existing reactions/Favorites, guest prompts, Library, PDF reading/download visibility, Account and dashboard. Intercept legacy open counting only inside the test browser. Compare preservation fingerprints; report concurrent live changes rather than overwriting them. File presence does not prove backup readability.
 - No publishing/deployment. New schema affects the shared live database immediately even without publishing; this is why approval is required first.
 
 ## Risks, recovery and exclusions
-- New public reviews introduce spam and public display-name attribution. Length limits, authentication, ownership protection, throttling and moderation reduce but cannot eliminate abuse. No fingerprinting or private identity publication.
-- Incorrect RLS/privileged functions could expose hidden reviews or identity information. Inspect and test direct requests, not just buttons. The existing profile/private-file boundaries stay unchanged.
-- Keep moderation text-only and rating-removal behavior explicit to avoid misleading averages or orphaned reviews. Prevent stale summaries by authoritative refresh after writes; no new realtime service is included.
+- Public reviews introduce spam and public display-name attribution; limits, throttling and moderation reduce but cannot eliminate abuse. Inspect direct requests for identity/hidden-review exposure. Keep existing profile/file boundaries unchanged, refresh authoritative summaries after writes, and add no fingerprinting or realtime service.
 - If Phase 4 fails, disable/revert only its interface and, if necessary, restrict only the new write entry points. Retain the additive tables/data for diagnosis/recovery. Do not drop tables, restore the whole database over live changes, delete books or alter existing permissions as routine rollback.
 - No comments, replies, notifications, payments, popularity analytics or unrelated features. No automatic publishing.
 
