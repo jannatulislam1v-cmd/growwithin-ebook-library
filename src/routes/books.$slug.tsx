@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { SiteLayout, EmptyState } from "@/components/site/SiteChrome";
 import { BookCover, BookCard } from "@/components/books/BookCard";
 import { BookInteractions } from "@/components/books/BookInteractions";
+import { BookReviews } from "@/components/books/BookReviews";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { bookFileUrl, displayTitle, fetchBookBySlug, fetchPublishedBooks, formatBytes } from "@/lib/ebooks";
@@ -103,6 +104,7 @@ function BookDetails() {
           )}
         </div>
       </article>
+      {book.is_published && book.pdf_file_path && <BookReviews key={book.id} bookId={book.id} slug={book.slug} />}
       {book.is_published && related.data && relatedBooks(book, related.data.books).length > 0 && <section className="mx-auto max-w-6xl border-t border-border px-5 pt-10"><p className="text-xs font-medium text-primary">More in {book.category}</p><h2 className="mt-2 text-3xl">Continue exploring</h2><div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">{relatedBooks(book, related.data.books).map((candidate) => <BookCard key={candidate.id} book={candidate} editorial />)}</div></section>}
       </div>
     </SiteLayout>

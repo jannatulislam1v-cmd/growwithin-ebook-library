@@ -22,6 +22,7 @@ import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/
 import { Route as BooksSlugRouteImport } from './routes/books.$slug'
 import { Route as ReadSlugRouteImport } from './routes/read.$slug'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
+import { Route as AuthenticatedAdminReviewsRouteImport } from './routes/_authenticated/admin.reviews'
 import { Route as AuthenticatedAdminBooksIdRouteImport } from './routes/_authenticated/admin.books.$id'
 import { Route as AuthenticatedAdminBooksNewRouteImport } from './routes/_authenticated/admin.books.new'
 
@@ -89,6 +90,12 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
+const AuthenticatedAdminReviewsRoute =
+  AuthenticatedAdminReviewsRouteImport.update({
+    id: '/reviews',
+    path: '/reviews',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminBooksIdRoute =
   AuthenticatedAdminBooksIdRouteImport.update({
     id: '/books/$id',
@@ -114,6 +121,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/books/$slug': typeof BooksSlugRoute
   '/read/$slug': typeof ReadSlugRoute
+  '/admin/reviews': typeof AuthenticatedAdminReviewsRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/admin/books/$id': typeof AuthenticatedAdminBooksIdRoute
   '/admin/books/new': typeof AuthenticatedAdminBooksNewRoute
@@ -129,6 +137,7 @@ export interface FileRoutesByTo {
   '/account': typeof AuthenticatedAccountRoute
   '/books/$slug': typeof BooksSlugRoute
   '/read/$slug': typeof ReadSlugRoute
+  '/admin/reviews': typeof AuthenticatedAdminReviewsRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/admin/books/$id': typeof AuthenticatedAdminBooksIdRoute
   '/admin/books/new': typeof AuthenticatedAdminBooksNewRoute
@@ -147,6 +156,7 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/books/$slug': typeof BooksSlugRoute
   '/read/$slug': typeof ReadSlugRoute
+  '/_authenticated/admin/reviews': typeof AuthenticatedAdminReviewsRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/admin/books/$id': typeof AuthenticatedAdminBooksIdRoute
   '/_authenticated/admin/books/new': typeof AuthenticatedAdminBooksNewRoute
@@ -165,6 +175,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/books/$slug'
     | '/read/$slug'
+    | '/admin/reviews'
     | '/admin/'
     | '/admin/books/$id'
     | '/admin/books/new'
@@ -180,6 +191,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/books/$slug'
     | '/read/$slug'
+    | '/admin/reviews'
     | '/admin'
     | '/admin/books/$id'
     | '/admin/books/new'
@@ -197,6 +209,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/books/$slug'
     | '/read/$slug'
+    | '/_authenticated/admin/reviews'
     | '/_authenticated/admin/'
     | '/_authenticated/admin/books/$id'
     | '/_authenticated/admin/books/new'
@@ -308,6 +321,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/reviews': {
+      id: '/_authenticated/admin/reviews'
+      path: '/reviews'
+      fullPath: '/admin/reviews'
+      preLoaderRoute: typeof AuthenticatedAdminReviewsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/books/$id': {
       id: '/_authenticated/admin/books/$id'
       path: '/books/$id'
@@ -326,12 +346,14 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedAdminRouteChildren {
+  AuthenticatedAdminReviewsRoute: typeof AuthenticatedAdminReviewsRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedAdminBooksIdRoute: typeof AuthenticatedAdminBooksIdRoute
   AuthenticatedAdminBooksNewRoute: typeof AuthenticatedAdminBooksNewRoute
 }
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
+  AuthenticatedAdminReviewsRoute: AuthenticatedAdminReviewsRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   AuthenticatedAdminBooksIdRoute: AuthenticatedAdminBooksIdRoute,
   AuthenticatedAdminBooksNewRoute: AuthenticatedAdminBooksNewRoute,

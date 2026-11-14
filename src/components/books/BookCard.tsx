@@ -4,6 +4,7 @@ import { useState } from "react";
 import { bookFileUrl, displayTitle, type Ebook } from "@/lib/ebooks";
 import { cn } from "@/lib/utils";
 import { ArrowUpRight, BookOpen } from "lucide-react";
+import { RatingSummary } from "./RatingSummary";
 
 export function BookCover({ book, className, editorial = false, priority = false }: { book: Ebook; className?: string; editorial?: boolean; priority?: boolean }) {
   const path = book.cover_image_path;
@@ -43,6 +44,7 @@ export function BookCard({ book, editorial = false }: { book: Ebook; editorial?:
         {book.category && <p className="mb-2 truncate text-xs font-medium text-primary">{book.category}</p>}
         <h3 className="break-words text-base leading-snug text-foreground sm:text-xl">{displayTitle(book)}</h3>
         {book.author && <p className="mt-2 break-words text-xs leading-relaxed text-muted-foreground sm:text-sm">{book.author}</p>}
+        {book.is_published && <RatingSummary bookId={book.id} />}
         <div className="mt-auto flex items-center justify-between gap-2 border-t border-border pt-3 text-xs text-muted-foreground">
           <span className="mt-4 flex min-w-0 items-center gap-1.5"><BookOpen className="h-3.5 w-3.5 shrink-0" />{book.page_count ? `${book.page_count} pages` : "E-book"}</span>
           <ArrowUpRight className="mt-4 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
@@ -57,6 +59,7 @@ export function BookCard({ book, editorial = false }: { book: Ebook; editorial?:
         {book.category && <p className="eyebrow text-gold">{book.category}</p>}
         <h3 className="line-clamp-2 text-lg leading-snug text-foreground group-hover:text-primary">{displayTitle(book)}</h3>
         {book.author && <p className="text-sm text-muted-foreground">{book.author}</p>}
+        {book.is_published && <RatingSummary bookId={book.id} />}
       </div>
     </Link>
   );

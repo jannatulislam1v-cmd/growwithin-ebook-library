@@ -11,6 +11,8 @@ export const Route = createFileRoute("/_authenticated/admin")({
       { name: "description", content: "Manage the GROW WITHIN e-book library." },
       { property: "og:title", content: "Admin — GROW WITHIN" },
       { property: "og:description", content: "Manage the GROW WITHIN e-book library." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -60,6 +62,7 @@ function AdminLayout() {
           </div>
         </div>
       </header>
+      <nav className="mx-auto flex max-w-6xl gap-2 px-5 pt-5" aria-label="Administration"><Button asChild variant="outline" size="sm"><Link to="/admin">Books</Link></Button><Button asChild variant="outline" size="sm"><Link to="/admin/reviews">Reviews</Link></Button></nav>
       <main className="mx-auto max-w-6xl px-5 py-10">
         <Outlet />
       </main>

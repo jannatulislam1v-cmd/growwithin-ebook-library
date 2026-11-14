@@ -14,6 +14,27 @@ export type Database = {
   }
   public: {
     Tables: {
+      book_content_write_limits: {
+        Row: {
+          last_write: string
+          user_id: string
+          window_start: string
+          write_count: number
+        }
+        Insert: {
+          last_write: string
+          user_id: string
+          window_start: string
+          write_count: number
+        }
+        Update: {
+          last_write?: string
+          user_id?: string
+          window_start?: string
+          write_count?: number
+        }
+        Relationships: []
+      }
       book_interactions: {
         Row: {
           book_id: string
@@ -40,6 +61,76 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "ebooks"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      book_ratings: {
+        Row: {
+          book_id: string
+          created_at: string
+          score: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          book_id: string
+          created_at?: string
+          score: number
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          book_id?: string
+          created_at?: string
+          score?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "book_ratings_book_id_fkey"
+            columns: ["book_id"]
+            isOneToOne: false
+            referencedRelation: "ebooks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      book_reviews: {
+        Row: {
+          body: string
+          book_id: string
+          created_at: string
+          id: string
+          is_hidden: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          body: string
+          book_id: string
+          created_at?: string
+          id?: string
+          is_hidden?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          body?: string
+          book_id?: string
+          created_at?: string
+          id?: string
+          is_hidden?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "book_reviews_user_id_book_id_fkey"
+            columns: ["user_id", "book_id"]
+            isOneToOne: true
+            referencedRelation: "book_ratings"
+            referencedColumns: ["user_id", "book_id"]
           },
         ]
       }
@@ -162,13 +253,47 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_book_reviews: {
+        Args: { _book_id?: string; _offset?: number; _status?: string }
+        Returns: {
+          body: string
+          book_id: string
+          created_at: string
+          display_name: string
+          is_hidden: boolean
+          review_id: string
+          score: number
+          title: string
+          updated_at: string
+        }[]
+      }
       admin_exists: { Args: never; Returns: boolean }
       claim_first_admin: { Args: never; Returns: boolean }
+      get_book_rating_summaries: {
+        Args: { _book_ids: string[] }
+        Returns: {
+          average_rating: number
+          book_id: string
+          rating_count: number
+        }[]
+      }
       get_book_reaction_counts: {
         Args: { _book_id: string }
         Returns: {
           likes: number
           loves: number
+        }[]
+      }
+      get_book_reviews: {
+        Args: { _book_id: string; _limit?: number; _offset?: number }
+        Returns: {
+          body: string
+          created_at: string
+          display_name: string
+          is_own: boolean
+          review_id: string
+          score: number
+          updated_at: string
         }[]
       }
       has_role: {
@@ -177,6 +302,10 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      moderate_book_review: {
+        Args: { _action: string; _review_id: string }
+        Returns: undefined
       }
       record_ebook_view: { Args: { _id: string }; Returns: undefined }
     }
