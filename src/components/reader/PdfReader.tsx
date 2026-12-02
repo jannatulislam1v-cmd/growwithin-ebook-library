@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Maximize, Minimize, Minus, Moon, Plus, Sun, MoveHorizontal } from "lucide-react";
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
+import type { MouseEvent, TouchEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -16,6 +17,8 @@ export default function PdfReader({ url, bookId, title, onPageCount }: Props) {
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const renderTask = useRef<RenderTask | null>(null);
+  const touchGesture = useRef<{ startX: number; startY: number; moved: boolean } | null>(null);
+  const ignoreClickUntil = useRef(0);
   const [doc, setDoc] = useState<PDFDocumentProxy | null>(null);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -98,6 +101,48 @@ export default function PdfReader({ url, bookId, title, onPageCount }: Props) {
   const total = doc?.numPages ?? 0;
   const go = useCallback((n: number) => setPage((cur) => Math.min(Math.max(1, n), total || cur)), [total]);
 
+  const handleStageClick = (event: MouseEvent<HTMLDivElement>) => {
+    if (Date.now() < ignoreClickUntil.current || zoom !== "fit" || !canvasRef.current) return;
+    const pageBounds = canvasRef.current.getBoundingClientRect();
+    if (
+      event.clientX < pageBounds.left || event.clientX > pageBounds.right ||
+      event.clientY < pageBounds.top || event.clientY > pageBounds.bottom
+    ) return;
+    const position = (event.clientX - pageBounds.left) / pageBounds.width;
+    if (position <= 0.3) go(page - 1);
+    else if (position >= 0.7) go(page + 1);
+  };
+
+  const handleTouchStart = (event: TouchEvent<HTMLDivElement>) => {
+    const touch = event.touches.item(0);
+    if (!touch) return;
+    ignoreClickUntil.current = 0;
+    touchGesture.current = { startX: touch.clientX, startY: touch.clientY, moved: false };
+  };
+
+  const handleTouchMove = (event: TouchEvent<HTMLDivElement>) => {
+    const touch = event.touches.item(0);
+    const gesture = touchGesture.current;
+    if (!touch || !gesture) return;
+    if (Math.abs(touch.clientX - gesture.startX) > 10 || Math.abs(touch.clientY - gesture.startY) > 10) {
+      gesture.moved = true;
+    }
+  };
+
+  const handleTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
+    const gesture = touchGesture.current;
+    const touch = event.changedTouches.item(0);
+    touchGesture.current = null;
+    if (!gesture || !touch) return;
+    const deltaX = touch.clientX - gesture.startX;
+    const deltaY = touch.clientY - gesture.startY;
+    if (gesture.moved || Math.abs(deltaX) > 10 || Math.abs(deltaY) > 10) {
+      ignoreClickUntil.current = Date.now() + 500;
+    }
+    if (zoom !== "fit" || Math.abs(deltaX) <= 50 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+    go(deltaX < 0 ? page + 1 : page - 1);
+  };
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.tagName === "INPUT") return;
@@ -135,7 +180,15 @@ export default function PdfReader({ url, bookId, title, onPageCount }: Props) {
         </div>
       </div>
 
-      <div ref={stageRef} className="relative flex-1 overflow-auto bg-muted">
+      <div
+        ref={stageRef}
+        onClick={handleStageClick}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onTouchCancel={() => { touchGesture.current = null; }}
+        className="relative flex-1 overflow-auto bg-muted pb-16"
+      >
         {error ? (
           <div className="flex h-full items-center justify-center p-6 text-center">
             <div>
@@ -157,6 +210,17 @@ export default function PdfReader({ url, bookId, title, onPageCount }: Props) {
           </div>
         )}
       </div>
+      <nav aria-label="Page navigation" className="fixed inset-x-0 bottom-0 z-20 grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-2 border-t border-border bg-card px-3 text-card-foreground">
+        <Button className="h-12 min-w-0 gap-2 px-3 sm:px-5" variant="outline" onClick={() => go(page - 1)} disabled={page <= 1} aria-label="Previous page">
+          <ChevronLeft className="h-5 w-5 shrink-0" />
+          <span>Previous</span>
+        </Button>
+        <span className="min-w-14 text-center text-sm tabular-nums" aria-live="polite">{page} / {total || "–"}</span>
+        <Button className="h-12 min-w-0 gap-2 px-3 sm:px-5" variant="outline" onClick={() => go(page + 1)} disabled={!total || page >= total} aria-label="Next page">
+          <span>Next</span>
+          <ChevronRight className="h-5 w-5 shrink-0" />
+        </Button>
+      </nav>
     </div>
   );
 }
