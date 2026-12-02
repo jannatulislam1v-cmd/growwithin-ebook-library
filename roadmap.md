@@ -29,7 +29,8 @@
 # Phase 4 — Ratings and reviews
 - [x] Inspect Phase 3, live schema, guest prompts, saved Favorites and administrator access without changing records.
 - [x] Present the additive Phase 4 implementation and security plan.
-- [ ] Obtain explicit approval for new rating/review schema, security rules and moderation.
-- [ ] Implement approved rating summaries, reader reviews and dashboard moderation.
-- [ ] Test concrete rating/review rules, guest access, ownership, moderation and existing features (temporary-account changes require separate approval).
-- [ ] Deliver detailed completion/testing report; do not publish.
+- [x] Obtain explicit approval for new rating/review schema, security rules and moderation.
+- [x] Implement approved rating summaries, reader reviews and dashboard moderation.
+- [x] Run unit tests, guest Library/Details/prompt/PDF checks, and non-admin moderation denial check.
+- [ ] Live authenticated write/edit/delete, two-reader isolation, and administrator moderation UI checks (blocked: no temporary test-account permission granted and no live admin browser session used for writes).
+- [x] Deliver detailed completion/testing report; do not publish.
