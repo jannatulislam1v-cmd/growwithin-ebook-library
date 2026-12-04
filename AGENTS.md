@@ -9,7 +9,7 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
-- Book files live in private storage; visitors get signed links only from `getPublishedFileUrl` (server checks published/download flags), admins read storage directly via RLS — keeps unpublished files unreachable.
+- Book files live in private storage; published visitor requests are streamed through a same-origin route that rechecks publication and download permission on every request, including PDF ranges, so signed storage links never reach browsers.
 - Admin = row in `user_roles`, granted only out-of-band (no app code path, no self-service setup); `claim_first_admin` is a read-only check and `one_admin_role` index enforces a single admin — so reader sign-up can never yield admin rights.
 - Reader accounts: `profiles` holds display name only (own-row RLS, created by an auth.users trigger); reader pages are /login, /register, /forgot-password, /reset-password and gated /account; future reader actions use `useRequireReader` + `SignInPrompt` from src/lib/reader-auth.tsx.
 - Keep `pdfjs-dist` on v4: v5+/v6 use JS features missing in many phone browsers.

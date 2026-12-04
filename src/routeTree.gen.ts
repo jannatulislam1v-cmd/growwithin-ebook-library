@@ -25,6 +25,7 @@ import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAdminReviewsRouteImport } from './routes/_authenticated/admin.reviews'
 import { Route as AuthenticatedAdminBooksIdRouteImport } from './routes/_authenticated/admin.books.$id'
 import { Route as AuthenticatedAdminBooksNewRouteImport } from './routes/_authenticated/admin.books.new'
+import { Route as ApiBookFileSlugKindRouteImport } from './routes/api.book-file.$slug.$kind'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -108,6 +109,11 @@ const AuthenticatedAdminBooksNewRoute =
     path: '/books/new',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const ApiBookFileSlugKindRoute = ApiBookFileSlugKindRouteImport.update({
+  id: '/api/book-file/$slug/$kind',
+  path: '/api/book-file/$slug/$kind',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -125,6 +131,7 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/admin/books/$id': typeof AuthenticatedAdminBooksIdRoute
   '/admin/books/new': typeof AuthenticatedAdminBooksNewRoute
+  '/api/book-file/$slug/$kind': typeof ApiBookFileSlugKindRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -141,6 +148,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/admin/books/$id': typeof AuthenticatedAdminBooksIdRoute
   '/admin/books/new': typeof AuthenticatedAdminBooksNewRoute
+  '/api/book-file/$slug/$kind': typeof ApiBookFileSlugKindRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -160,6 +168,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/admin/books/$id': typeof AuthenticatedAdminBooksIdRoute
   '/_authenticated/admin/books/new': typeof AuthenticatedAdminBooksNewRoute
+  '/api/book-file/$slug/$kind': typeof ApiBookFileSlugKindRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -179,6 +188,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/admin/books/$id'
     | '/admin/books/new'
+    | '/api/book-file/$slug/$kind'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -195,6 +205,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/admin/books/$id'
     | '/admin/books/new'
+    | '/api/book-file/$slug/$kind'
   id:
     | '__root__'
     | '/'
@@ -213,6 +224,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/'
     | '/_authenticated/admin/books/$id'
     | '/_authenticated/admin/books/new'
+    | '/api/book-file/$slug/$kind'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -226,6 +238,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   BooksSlugRoute: typeof BooksSlugRoute
   ReadSlugRoute: typeof ReadSlugRoute
+  ApiBookFileSlugKindRoute: typeof ApiBookFileSlugKindRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -342,6 +355,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminBooksNewRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/api/book-file/$slug/$kind': {
+      id: '/api/book-file/$slug/$kind'
+      path: '/api/book-file/$slug/$kind'
+      fullPath: '/api/book-file/$slug/$kind'
+      preLoaderRoute: typeof ApiBookFileSlugKindRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -386,6 +406,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   BooksSlugRoute: BooksSlugRoute,
   ReadSlugRoute: ReadSlugRoute,
+  ApiBookFileSlugKindRoute: ApiBookFileSlugKindRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
