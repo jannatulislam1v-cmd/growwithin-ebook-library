@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { isPublishedFileKind, resolvePublishedFileAccess, type PublishedFileKind } from "@/lib/file-access";
+import { isPublishedFileKind, resolveFileAccess, type PublishedFileKind } from "@/lib/file-access";
 
 /** Returns the same-origin file endpoint; each file request checks current book access. */
 export const getPublishedFileUrl = createServerFn({ method: "POST" })
@@ -17,6 +17,6 @@ export const getPublishedFileUrl = createServerFn({ method: "POST" })
       .eq("is_published", true)
       .maybeSingle();
     if (error || !book) throw new Error("File unavailable");
-    if (!resolvePublishedFileAccess(book, data.kind)) throw new Error("File unavailable");
+    if (!resolveFileAccess(book, data.kind, false)) throw new Error("File unavailable");
     return { url: `/api/book-file/${encodeURIComponent(book.slug)}/${data.kind}` };
   });

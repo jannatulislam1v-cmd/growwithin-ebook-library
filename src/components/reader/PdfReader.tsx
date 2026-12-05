@@ -7,12 +7,13 @@ import { cn } from "@/lib/utils";
 
 interface Props {
   url: string;
+  accessToken?: string;
   bookId: string;
   title: string;
   onPageCount?: (n: number) => void;
 }
 
-export default function PdfReader({ url, bookId, title, onPageCount }: Props) {
+export default function PdfReader({ url, accessToken, bookId, title, onPageCount }: Props) {
   const shellRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -37,7 +38,10 @@ export default function PdfReader({ url, bookId, title, onPageCount }: Props) {
         const pdfjs = await import("pdfjs-dist");
         const worker = (await import("pdfjs-dist/build/pdf.worker.min.mjs?url")).default;
         pdfjs.GlobalWorkerOptions.workerSrc = worker;
-        const task = pdfjs.getDocument({ url });
+        const task = pdfjs.getDocument({
+          url,
+          ...(accessToken ? { httpHeaders: { Authorization: `Bearer ${accessToken}` } } : {}),
+        });
         task.onProgress = (p: { loaded: number; total: number }) => {
           if (p.total) setProgress(Math.round((p.loaded / p.total) * 100));
         };
@@ -56,7 +60,7 @@ export default function PdfReader({ url, bookId, title, onPageCount }: Props) {
       void loaded?.cleanup();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [url]);
+  }, [url, accessToken]);
 
   const render = useCallback(async () => {
     if (!doc || !canvasRef.current || !stageRef.current) return;

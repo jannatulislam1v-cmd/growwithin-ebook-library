@@ -9,8 +9,9 @@ import { BookInteractions } from "@/components/books/BookInteractions";
 import { BookReviews } from "@/components/books/BookReviews";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { bookFileUrl, displayTitle, fetchBookBySlug, fetchPublishedBooks, formatBytes } from "@/lib/ebooks";
+import { bookFileUrl, displayTitle, fetchBookBySlug, fetchPublishedBooks, formatBytes, safeFileName } from "@/lib/ebooks";
 import { canShowDownload, relatedBooks } from "@/lib/book-presentation";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/books/$slug")({
   head: () => ({
@@ -57,7 +58,24 @@ function BookDetails() {
     if (!book.pdf_file_path) return;
     setDownloading(true);
     try {
-      window.location.href = await bookFileUrl(book, "download");
+      const fileUrl = await bookFileUrl(book, "download");
+      if (book.is_published) {
+        window.location.href = fileUrl;
+      } else {
+        const { data } = await supabase.auth.getSession();
+        const token = data.session?.access_token;
+        if (!token) throw new Error("Administrator sign-in is required.");
+        const response = await fetch(fileUrl, { headers: { Authorization: `Bearer ${token}` } });
+        if (!response.ok) throw new Error("Download unavailable.");
+        const objectUrl = URL.createObjectURL(await response.blob());
+        const link = document.createElement("a");
+        link.href = objectUrl;
+        link.download = safeFileName(book.original_filename || `${book.slug}.pdf`);
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+      }
     } catch {
       toast.error("Download is unavailable right now.");
     } finally {

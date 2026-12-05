@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { isPublishedFileKind, resolvePublishedFileAccess, type PublishedFileRecord } from "@/lib/file-access";
+import { isPublishedFileKind, resolveFileAccess, type FileRecord } from "@/lib/file-access";
 
-const publishedBook: PublishedFileRecord = {
+const publishedBook: FileRecord = {
   is_published: true,
   allow_download: false,
   pdf_file_path: "books/example.pdf",
@@ -9,30 +9,31 @@ const publishedBook: PublishedFileRecord = {
 };
 
 describe("per-request published file access", () => {
-  it("blocks every file after the book is unpublished", () => {
+  it("requires a current administrator for unpublished files", () => {
     const unpublished = { ...publishedBook, is_published: false };
 
-    expect(resolvePublishedFileAccess(unpublished, "pdf")).toBeNull();
-    expect(resolvePublishedFileAccess(unpublished, "cover")).toBeNull();
-    expect(resolvePublishedFileAccess(unpublished, "download")).toBeNull();
+    expect(resolveFileAccess(unpublished, "pdf", false)).toBeNull();
+    expect(resolveFileAccess(unpublished, "cover", false)).toBeNull();
+    expect(resolveFileAccess(unpublished, "download", false)).toBeNull();
+    expect(resolveFileAccess(unpublished, "pdf", true)).not.toBeNull();
   });
 
   it("keeps reading and covers available when downloads are disabled", () => {
-    expect(resolvePublishedFileAccess(publishedBook, "pdf")).toEqual({
+    expect(resolveFileAccess(publishedBook, "pdf", false)).toEqual({
       bucket: "ebook-files",
       path: "books/example.pdf",
       download: false,
     });
-    expect(resolvePublishedFileAccess(publishedBook, "cover")).toEqual({
+    expect(resolveFileAccess(publishedBook, "cover", false)).toEqual({
       bucket: "ebook-covers",
       path: "covers/example.jpg",
       download: false,
     });
-    expect(resolvePublishedFileAccess(publishedBook, "download")).toBeNull();
+    expect(resolveFileAccess(publishedBook, "download", false)).toBeNull();
   });
 
   it("allows a download only when the current book setting permits it", () => {
-    expect(resolvePublishedFileAccess({ ...publishedBook, allow_download: true }, "download")).toEqual({
+    expect(resolveFileAccess({ ...publishedBook, allow_download: true }, "download", false)).toEqual({
       bucket: "ebook-files",
       path: "books/example.pdf",
       download: true,
@@ -40,9 +41,14 @@ describe("per-request published file access", () => {
   });
 
   it("rejects missing stored files and unsupported file kinds", () => {
-    expect(resolvePublishedFileAccess({ ...publishedBook, cover_image_path: null }, "cover")).toBeNull();
-    expect(resolvePublishedFileAccess({ ...publishedBook, pdf_file_path: null }, "pdf")).toBeNull();
+    expect(resolveFileAccess({ ...publishedBook, cover_image_path: null }, "cover", false)).toBeNull();
+    expect(resolveFileAccess({ ...publishedBook, pdf_file_path: null }, "pdf", false)).toBeNull();
     expect(isPublishedFileKind("cover")).toBe(true);
     expect(isPublishedFileKind("admin")).toBe(false);
+  });
+
+  it("keeps download settings in force for administrators", () => {
+    const unpublished = { ...publishedBook, is_published: false };
+    expect(resolveFileAccess(unpublished, "download", true)).toBeNull();
   });
 });

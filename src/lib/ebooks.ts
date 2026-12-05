@@ -66,12 +66,6 @@ export function validateCover(file: File | Blob): string | null {
   return null;
 }
 
-export async function signedUrl(bucket: string, path: string, expires = 3600) {
-  const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path, expires);
-  if (error || !data) throw new Error(error?.message ?? "File unavailable");
-  return data.signedUrl;
-}
-
 export interface LibraryQuery {
   q?: string | undefined;
   category?: string | undefined;
@@ -188,13 +182,5 @@ export async function bookFileUrl(book: Ebook, kind: "pdf" | "cover" | "download
     const { url } = await getPublishedFileUrl({ data: { id: book.id, kind } });
     return url;
   }
-  const path = kind === "cover" ? book.cover_image_path : book.pdf_file_path;
-  if (!path) throw new Error("File unavailable");
-  const bucket = kind === "cover" ? COVER_BUCKET : PDF_BUCKET;
-  if (kind === "download") {
-    const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path, 120, { download: safeFileName(book.original_filename || `${book.slug}.pdf`) });
-    if (error || !data) throw new Error("File unavailable");
-    return data.signedUrl;
-  }
-  return signedUrl(bucket, path, 3600);
+  return `/api/book-file/${encodeURIComponent(book.slug)}/${kind}`;
 }

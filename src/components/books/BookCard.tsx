@@ -1,21 +1,43 @@
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { bookFileUrl, displayTitle, type Ebook } from "@/lib/ebooks";
+import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { ArrowUpRight, BookOpen } from "lucide-react";
 import { RatingSummary } from "./RatingSummary";
 
 export function BookCover({ book, className, editorial = false, priority = false }: { book: Ebook; className?: string; editorial?: boolean; priority?: boolean }) {
   const path = book.cover_image_path;
-  const { data: url, isPending } = useQuery({
+  const { data: coverData, isPending } = useQuery({
     queryKey: ["cover-url", book.id, path, book.is_published],
-    queryFn: () => bookFileUrl(book, "cover"),
+    queryFn: async () => {
+      const fileUrl = await bookFileUrl(book, "cover");
+      if (book.is_published) return fileUrl;
+      const { data } = await supabase.auth.getSession();
+      const token = data.session?.access_token;
+      const response = await fetch(fileUrl, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!response.ok) throw new Error("Cover unavailable");
+      return response.blob();
+    },
     enabled: !!path,
     staleTime: 50 * 60 * 1000,
     retry: false,
   });
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const [blobUrl, setBlobUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!(coverData instanceof Blob)) {
+      setBlobUrl(null);
+      return;
+    }
+    const objectUrl = URL.createObjectURL(coverData);
+    setBlobUrl(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [coverData]);
+  const url = typeof coverData === "string" ? coverData : blobUrl;
   const title = displayTitle(book);
   return (
     <div className={cn("relative aspect-[2/3] overflow-hidden rounded-sm bg-muted shadow-book", className)}>

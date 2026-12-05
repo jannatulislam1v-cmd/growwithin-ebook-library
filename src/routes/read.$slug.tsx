@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ClientOnly } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { bookFileUrl, displayTitle, fetchBookBySlug } from "@/lib/ebooks";
@@ -25,10 +25,30 @@ function ReadPage() {
   const { slug } = Route.useParams();
   const book = useQuery({ queryKey: ["book", slug], queryFn: () => fetchBookBySlug(slug) });
   const path = book.data?.pdf_file_path;
+  const [accessToken, setAccessToken] = useState<string | undefined>();
+  const [draftAccessReady, setDraftAccessReady] = useState(false);
+  useEffect(() => {
+    if (!book.data) return;
+    if (book.data.is_published) {
+      setAccessToken(undefined);
+      setDraftAccessReady(true);
+      return;
+    }
+    let active = true;
+    setDraftAccessReady(false);
+    void supabase.auth.getSession().then(({ data }) => {
+      if (active) {
+        setAccessToken(data.session?.access_token);
+        setDraftAccessReady(true);
+      }
+    });
+    return () => { active = false; };
+  }, [book.data]);
+  const fileAccessReady = book.data?.is_published === true || draftAccessReady;
   const url = useQuery({
     queryKey: ["pdf-url", path, book.data?.is_published],
     queryFn: () => bookFileUrl(book.data!, "pdf"),
-    enabled: !!path,
+    enabled: !!path && fileAccessReady,
     staleTime: 2 * 60 * 60 * 1000,
     retry: false,
   });
@@ -54,7 +74,7 @@ function ReadPage() {
         <p className="truncate font-display text-base text-foreground">{title}</p>
       </header>
       <div className="min-h-0 flex-1">
-        {book.isLoading || (path && url.isLoading) ? (
+        {book.isLoading || (path && !fileAccessReady) || (path && url.isLoading) ? (
           <Centered>Loading book…</Centered>
         ) : !book.data || !path ? (
           <Centered>
@@ -65,7 +85,7 @@ function ReadPage() {
         ) : (
           <ClientOnly fallback={<Centered>Opening reader…</Centered>}>
             <Suspense fallback={<Centered>Opening reader…</Centered>}>
-              <PdfReader url={url.data} bookId={book.data.id} title={title} />
+              <PdfReader url={url.data} accessToken={accessToken} bookId={book.data.id} title={title} />
             </Suspense>
           </ClientOnly>
         )}
