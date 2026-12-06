@@ -85,7 +85,7 @@ function ReadPage() {
         ) : (
           <ClientOnly fallback={<Centered>Opening reader…</Centered>}>
             <Suspense fallback={<Centered>Opening reader…</Centered>}>
-              <PdfReader url={url.data} accessToken={accessToken} bookId={book.data.id} title={title} />
+              <PdfReader url={url.data} {...(accessToken ? { accessToken } : {})} bookId={book.data.id} title={title} />
             </Suspense>
           </ClientOnly>
         )}
